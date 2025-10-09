@@ -45,10 +45,6 @@ export default config({
         content: fields.markdoc({
           label: 'Content',
           extension: 'md',
-          images: {
-            directory: 'src/content/blog',
-            publicPath: '/src/content/blog/',
-          },
         }),
       },
     }),
