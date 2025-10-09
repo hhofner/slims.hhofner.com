@@ -11,8 +11,8 @@ import react from "@astrojs/react";
 // https://astro.build/config
 export default defineConfig({
   site: "https://slims.hhofner.com",
-  output: "hybrid",
-  integrations: [tailwind(), sitemap(), mdx(), markdoc(), pagefind(), react(), keystatic()],
+  // output: "hybrid",
+  integrations: [tailwind(), sitemap(), mdx(), markdoc(), pagefind(), react()],
   markdown: {
     shikiConfig: {
       theme: "css-variables"
