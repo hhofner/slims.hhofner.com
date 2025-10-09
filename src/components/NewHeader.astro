@@ -3,22 +3,23 @@ import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
 
 const links = [
-  {title: "Quotes", url: "/quotes"}
+  {title: "Quotes", url: "/quotes", external: false},
+  {title: "Photos ↗", url: "https://pixelfed.tokyo/i/portfolio/slims", external: true}
 ]
 ---
 
 <header>
     <div class="bg-[#023047] flex justify-between px-8">
       <Link href="/" underline={false}>
-        <h1 class="font-semibold text-3xl text-white">
+        <h1 class="font-semibold sm:text-3xl text-lg transition-all text-white">
           blog.hhofner
         </h1>
       </Link>
-      <div class="flex items-center">
+      <div class="flex items-center gap-2">
         {
           links.map((link) =>
-            <Link href={link.url} underline={false}>
-              <span class="text-white">{link.title}</span>
+            <Link href={link.url} underline={false} external={link.external}>
+              <span>{link.title}</span>
             </Link>
           )
         }

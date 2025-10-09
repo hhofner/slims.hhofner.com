@@ -4,7 +4,7 @@ import mdx from "@astrojs/mdx";
 import markdoc from "@astrojs/markdoc";
 import sitemap from "@astrojs/sitemap";
 import pagefind from "astro-pagefind";
-import keystatic from "@keystatic/astro";
+// import keystatic from "@keystatic/astro";
 
 import react from "@astrojs/react";
 
