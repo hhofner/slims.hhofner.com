@@ -1,6 +1,10 @@
 ---
 import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
+
+const links = [
+  {title: "Quotes", url: "/quotes"}
+]
 ---
 
 <header>
@@ -10,5 +14,14 @@ import Link from "@components/Link.astro";
           blog.hhofner
         </h1>
       </Link>
+      <div class="flex items-center">
+        {
+          links.map((link) =>
+            <Link href={link.url} underline={false}>
+              <span class="text-white">{link.title}</span>
+            </Link>
+          )
+        }
+      </div>
     </div>
 </header>

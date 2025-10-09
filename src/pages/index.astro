@@ -10,6 +10,8 @@ import type { CollectionEntry } from 'astro:content'
 import { fetchBooks, fetchPictures } from '@lib/utils'
 import FormattedDate from '@components/FormattedDate.astro'
 import DevlogList from '@components/DevlogList.astro'
+import { Image } from 'astro:assets';
+import fishingImage from "../other_assets/John_Singer_Sargent_Fishing_Rod_Wallpaper.jpg"
 
 const raw_blog = (await getCollection('blog')).filter((post) => !post.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
@@ -56,6 +58,8 @@ const pictures = await fetchPictures()
   <div class="px-8">
     <h2>Announcement: This blog is rebranding.</h2>
     <p class="mb-8">For the very few of you who follow this blog, I am changing some things. So please be excuse any horrible style issues.</p>
+
+    <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" />
 
     {sortedYears.map(year => (
       <div class="mb-8">
