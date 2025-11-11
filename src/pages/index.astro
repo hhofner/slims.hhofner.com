@@ -1,15 +1,9 @@
 ---
 import NewLayout from '@layouts/NewLayout.astro'
 // import Layout from '@layouts/Layout.astro'
-import Container from '@components/Container.astro'
 import { SITE, HOME, SOCIALS } from '@consts'
-import ArrowCard from '@components/ArrowCard.astro'
-import Link from '@components/Link.astro'
 import { getCollection } from 'astro:content'
-import type { CollectionEntry } from 'astro:content'
-import { fetchBooks, fetchPictures } from '@lib/utils'
-import FormattedDate from '@components/FormattedDate.astro'
-import DevlogList from '@components/DevlogList.astro'
+import { fetchPictures } from '@lib/utils'
 import { Image } from 'astro:assets';
 import fishingImage from "../other_assets/John_Singer_Sargent_Fishing_Rod_Wallpaper.jpg"
 
@@ -56,22 +50,20 @@ const pictures = await fetchPictures()
 
 <NewLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
   <div class="px-8">
-    <h2>Announcement: This blog is rebranding.</h2>
-    <p class="mb-8">For the very few of you who follow this blog, I am changing some things. So please be excuse any horrible style issues.</p>
 
-    <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" />
+    <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" class="mb-8"/>
 
     {sortedYears.map(year => (
       <div class="mb-8">
-        <h3 class="text-xl font-bold mb-4">{year}</h3>
+        <h3 class="text-xl font-bold mb-4 border border-transparent rounded px-2 bg-gradient-to-r from-orange-500 to-orange-400 w-fit">{year}</h3>
         <ul class="space-y-2">
           {postsByYear[year].map(post => (
-            <li>
+            <li class="flex flex-col">
               <a href={`/blog/${post.slug}`} class="hover:underline">
                 {post.data.title}
               </a>
-              <span class="ml-2 text-gray-600">
-                ({post.data.date.getFullYear()}-{String(post.data.date.getMonth() + 1).padStart(2, '0')}-{String(post.data.date.getDate()).padStart(2, '0')})
+              <span class="text-xs text-black/40">
+                {post.data.date.getFullYear()}-{String(post.data.date.getMonth() + 1).padStart(2, '0')}-{String(post.data.date.getDate()).padStart(2, '0')}
               </span>
             </li>
           ))}

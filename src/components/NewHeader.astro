@@ -17,8 +17,9 @@ const links = [
       </Link>
       <div class="flex items-center gap-2">
         {
-          links.map((link) =>
+          links.map((link, idx) =>
             <Link href={link.url} underline={false} external={link.external}>
+              {idx > 0 && <span class="mr-2">•</span>}
               <span>{link.title}</span>
             </Link>
           )
