@@ -6,6 +6,7 @@ import { getCollection } from 'astro:content'
 import { fetchPictures } from '@lib/utils'
 import { Image } from 'astro:assets';
 import fishingImage from "../other_assets/John_Singer_Sargent_Fishing_Rod_Wallpaper.jpg"
+import Link from "@components/Link.astro";
 
 const raw_blog = (await getCollection('blog')).filter((post) => !post.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
@@ -46,29 +47,52 @@ const devlogs = (await getCollection('devlog'))
 
 //const books = await fetchBooks()
 const pictures = await fetchPictures()
+
+const links = [
+  {title: "About", url: "/about", external: false},
+  {title: "Quotes", url: "/quotes", external: false},
+  {title: "Photos ↗", url: "https://pixelfed.tokyo/i/portfolio/slims", external: true},
+  {title: "Lichess ↗", url: "https://lichess.org/@/throwawaycompiler", external: true},
+  {title: "Links", url: "/links", external: false},
+]
 ---
 
 <NewLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
-  <div class="px-8">
-
-    <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" class="mb-8"/>
-
-    {sortedYears.map(year => (
-      <div class="mb-8">
-        <h3 class="text-xl font-bold mb-4 border border-transparent rounded px-2 bg-gradient-to-r from-orange-500 to-orange-400 w-fit">{year}</h3>
-        <ul class="space-y-2">
-          {postsByYear[year].map(post => (
-            <li class="flex flex-col">
-              <a href={`/blog/${post.slug}`} class="hover:underline">
-                {post.data.title}
-              </a>
-              <span class="text-xs text-black/40">
-                {post.data.date.getFullYear()}-{String(post.data.date.getMonth() + 1).padStart(2, '0')}-{String(post.data.date.getDate()).padStart(2, '0')}
-              </span>
+  <div class="grid grid-cols-[1fr_auto] gap-2">
+    <div class="px-8">
+  
+      <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" class="mb-8"/>
+  
+      {sortedYears.map(year => (
+        <div class="mb-8">
+          <h3 class="text-xl font-bold mb-4 border border-transparent rounded px-2 w-fit">~ {year}</h3>
+          <ul class="space-y-2">
+            {postsByYear[year].map(post => (
+              <li class="flex flex-col">
+                <a href={`/blog/${post.slug}`} class="hover:underline">
+                  {post.data.title}
+                </a>
+                <span class="text-xs text-black/40">
+                  {post.data.date.getFullYear()}-{String(post.data.date.getMonth() + 1).padStart(2, '0')}-{String(post.data.date.getDate()).padStart(2, '0')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <aside class="sticky top-8 py-2 px-6 h-fit">
+      <ul class="space-y-2">
+        {
+          links.map((link, idx) =>
+            <li class="hover:bg-[#023047] hover:text-white cursor-pointer">
+              <Link href={link.url} underline={false} external={link.external}>
+                <span>{link.title}</span>
+              </Link>
             </li>
-          ))}
-        </ul>
-      </div>
-    ))}
+          )
+        }
+      </ul>
+    </aside>
   </div>
 </NewLayout>

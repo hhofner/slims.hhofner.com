@@ -1,10 +1,9 @@
 ---
-import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
 
 const links = [
   {title: "Quotes", url: "/quotes", external: false},
-  {title: "Photos ↗", url: "https://pixelfed.tokyo/i/portfolio/slims", external: true}
+  {title: "Photos ↗", url: "https://pixelfed.tokyo/i/portfolio/slims", external: true},
 ]
 ---
 
@@ -15,15 +14,5 @@ const links = [
           blog.hhofner
         </h1>
       </Link>
-      <div class="flex items-center gap-2">
-        {
-          links.map((link, idx) =>
-            <Link href={link.url} underline={false} external={link.external}>
-              {idx > 0 && <span class="mr-2">•</span>}
-              <span>{link.title}</span>
-            </Link>
-          )
-        }
-      </div>
     </div>
 </header>
