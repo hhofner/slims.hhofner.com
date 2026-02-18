@@ -3,7 +3,6 @@ import NewLayout from '@layouts/NewLayout.astro'
 // import Layout from '@layouts/Layout.astro'
 import { SITE, HOME, SOCIALS } from '@consts'
 import { getCollection } from 'astro:content'
-import { fetchPictures } from '@lib/utils'
 import { Image } from 'astro:assets';
 import fishingImage from "../other_assets/John_Singer_Sargent_Fishing_Rod_Wallpaper.jpg"
 import Link from "@components/Link.astro";
@@ -46,7 +45,6 @@ const devlogs = (await getCollection('devlog'))
   .slice(0, SITE.NUM_DEVLOGS_ON_HOMEPAGE)
 
 //const books = await fetchBooks()
-const pictures = await fetchPictures()
 
 const links = [
   {title: "About", url: "/about", external: false},
@@ -58,8 +56,8 @@ const links = [
 ---
 
 <NewLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
-  <div class="grid grid-cols-[1fr_auto] gap-2">
-    <div class="px-8">
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(240px,1fr)_auto] md:gap-6">
+    <div class="px-8 order-1">
   
       <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" class="mb-8"/>
   
@@ -81,7 +79,26 @@ const links = [
         </div>
       ))}
     </div>
-    <aside class="sticky top-8 py-2 px-6 h-fit">
+    <div class="order-3 md:order-2 md:self-start md:pt-8 flex justify-center">
+      <div class="w-full max-w-[520px]">
+        <h3 class="text-lg font-bold mb-3">My Favorite Albums This Month</h3>
+        <object
+          data="https://api.listenbrainz.org/1/art/lps-on-the-floor/krispy_kreme/month/750"
+          type="image/svg+xml"
+          class="block w-full max-w-[520px] aspect-square"
+        >
+          <a
+            href="https://api.listenbrainz.org/1/art/lps-on-the-floor/krispy_kreme/month/750"
+            target="_blank"
+            rel="noreferrer"
+            class="underline"
+          >
+            Open ListenBrainz image
+          </a>
+        </object>
+      </div>
+    </div>
+    <aside class="order-2 md:order-3 md:sticky md:top-8 py-2 px-6 h-fit">
       <ul class="space-y-2">
         {
           links.map((link, idx) =>
