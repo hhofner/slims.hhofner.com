@@ -4,24 +4,26 @@ import { SITE } from "@consts";
 ---
 
 <NewLayout title="About" description={SITE.DESCRIPTION}>
-	<div class="px-8 space-y-4">
-		<section>
-			<h1 class="text-2xl">About</h1>
-			<p>Web developer living in Japan</p>
-		</section>
-		<section>
-			<h2 class="text-xl">Interests</h2>
-			<p>I like many things, but as I get older, I realize I can't keep dedicating much time to them.</p>
-			<ul class="bg-gray-400/20 p-2 rounded list-disc list-inside">
-				<li>Football/Soccer ⚽️</li>
-				<li>Skiing</li>
-				<li>Chess</li>
-				<li>Music</li>
-				<li>Classical Guitar</li>
-				<li>Reading</li>
-				<li>Geography</li>
-				<li>Kickboxing/Muay Thai</li>
-			</ul>
-		</section>
+	<div class="px-8 max-w-4xl mx-auto pb-24">
+		<h1 class="text-2xl md:text-4xl font-bold mb-2">About</h1>
+
+		<article class="space-y-6">
+			<p>Web developer living in Japan.</p>
+
+			<section>
+				<h2>Interests</h2>
+				<p>I like many things, but as I get older, I realize I can't keep dedicating much time to them.</p>
+				<ul>
+					<li>Football/Soccer ⚽️</li>
+					<li>Skiing</li>
+					<li>Chess</li>
+					<li>Music</li>
+					<li>Classical Guitar</li>
+					<li>Reading</li>
+					<li>Geography</li>
+					<li>Kickboxing/Muay Thai</li>
+				</ul>
+			</section>
+		</article>
 	</div>
 </NewLayout>

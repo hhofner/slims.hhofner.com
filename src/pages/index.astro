@@ -1,15 +1,11 @@
 ---
 import NewLayout from '@layouts/NewLayout.astro'
-// import Layout from '@layouts/Layout.astro'
-import { SITE, HOME, SOCIALS } from '@consts'
+import { SITE, HOME } from '@consts'
 import { getCollection } from 'astro:content'
-import { Image } from 'astro:assets';
-import fishingImage from "../other_assets/John_Singer_Sargent_Fishing_Rod_Wallpaper.jpg"
-import Link from "@components/Link.astro";
 
-const raw_blog = (await getCollection('blog')).filter((post) => !post.data.draft).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-
-const blog = raw_blog
+const blog = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 
 // Group posts by year
 const postsByYear = blog.reduce((acc, post) => {
@@ -21,95 +17,30 @@ const postsByYear = blog.reduce((acc, post) => {
   return acc
 }, {} as Record<number, typeof blog>)
 
-// Sort years in descending order
 const sortedYears = Object.keys(postsByYear).map(Number).sort((a, b) => b - a)
-
-// collect all tags in a set to remove duplicates
-const raw_tags = new Set([
-  ...raw_blog
-    .flatMap((post) => post.data.tags)
-    .filter((tag) => !!tag)
-    .map((tag) => tag),
-])
-
-const tags = Array.from(raw_tags)
-
-// const projects: CollectionEntry<'projects'>[] = (await getCollection('projects'))
-//   .filter((project) => !project.data.draft)
-//   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-//   .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE)
-
-const devlogs = (await getCollection('devlog'))
-  .filter((entry) => !entry.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, SITE.NUM_DEVLOGS_ON_HOMEPAGE)
-
-//const books = await fetchBooks()
-
-const links = [
-  {title: "About", url: "/about", external: false},
-  {title: "Quotes", url: "/quotes", external: false},
-  {title: "Photos ↗", url: "https://pixelfed.tokyo/i/portfolio/slims", external: true},
-  {title: "Lichess ↗", url: "https://lichess.org/@/throwawaycompiler", external: true},
-  {title: "Links", url: "/links", external: false},
-]
 ---
 
 <NewLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
-  <div class="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(240px,1fr)_auto] md:gap-6">
-    <div class="px-8 order-1">
-  
-      <Image src={fishingImage} width="300" alt="John Singer Sargentclassic artpaintingfishing rodmen" class="mb-8"/>
-  
-      {sortedYears.map(year => (
-        <div class="mb-8">
-          <h3 class="text-xl font-bold mb-4 border border-transparent rounded px-2 w-fit">~ {year}</h3>
-          <ul class="space-y-2">
-            {postsByYear[year].map(post => (
-              <li class="flex flex-col">
-                <a href={`/blog/${post.slug}`} class="hover:underline">
-                  {post.data.title}
-                </a>
-                <span class="text-xs text-black/40">
-                  {post.data.date.getFullYear()}-{String(post.data.date.getMonth() + 1).padStart(2, '0')}-{String(post.data.date.getDate()).padStart(2, '0')}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-    <div class="order-3 md:order-2 md:self-start md:pt-8 flex justify-center">
-      <div class="w-full max-w-[520px]">
-        <h3 class="text-lg font-bold mb-3">My Favorite Albums This Month</h3>
-        <object
-          data="https://api.listenbrainz.org/1/art/lps-on-the-floor/krispy_kreme/month/750"
-          type="image/svg+xml"
-          class="block w-full max-w-[520px] aspect-square"
-        >
-          <a
-            href="https://api.listenbrainz.org/1/art/lps-on-the-floor/krispy_kreme/month/750"
-            target="_blank"
-            rel="noreferrer"
-            class="underline"
-          >
-            Open ListenBrainz image
-          </a>
-        </object>
-      </div>
-    </div>
-    <aside class="order-2 md:order-3 md:sticky md:top-8 py-2 px-6 h-fit">
-      <ul class="space-y-2">
-        {
-          links.map((link, idx) =>
-            <li class="hover:bg-[#023047] hover:text-white cursor-pointer">
-              <Link href={link.url} underline={false} external={link.external}>
-                <span>{link.title}</span>
-              </Link>
+  <div class="max-w-xl mx-auto px-6 py-12 pb-32">
+    <header class="mb-12">
+      <h1 class="text-2xl font-semibold tracking-tight text-neutral-900">Hans Hofner's Blog</h1>
+    </header>
+    {sortedYears.map(year => (
+      <div class="mb-10">
+        <h3 class="text-sm font-medium text-neutral-400 uppercase tracking-wider mb-4">{year}</h3>
+        <ul class="space-y-3">
+          {postsByYear[year].map(post => (
+            <li class="flex items-baseline justify-between gap-4">
+              <a href={`/blog/${post.slug}`} class="hover:underline text-neutral-900">
+                {post.data.title}
+              </a>
+              <span class="text-xs text-neutral-400 shrink-0">
+                {post.data.date.getFullYear()}-{String(post.data.date.getMonth() + 1).padStart(2, '0')}-{String(post.data.date.getDate()).padStart(2, '0')}
+              </span>
             </li>
-          )
-        }
-      </ul>
-    </aside>
+          ))}
+        </ul>
+      </div>
+    ))}
   </div>
 </NewLayout>

@@ -1,0 +1,148 @@
+---
+interface Props {
+  showBack?: boolean;
+}
+
+const { showBack = false } = Astro.props;
+
+const navItems = [
+  { label: "Blog", href: "/", icon: "blog" },
+  { label: "About", href: "/about", icon: "about" },
+  { label: "Contact", href: "/contact", icon: "contact" },
+]
+---
+
+<nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50" transition:persist transition:animate="none">
+  <div class="glass-bar flex items-center px-2 py-2 rounded-full" data-show-back={showBack.toString()}>
+    <div class="back-section" aria-hidden={!showBack}>
+      <a
+        href="/"
+        class="glass-item flex items-center gap-1.5 px-4 py-2 rounded-xl text-neutral-600 hover:text-neutral-900 transition-colors shrink-0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        <span class="text-[11px] font-medium">Back</span>
+      </a>
+      <div class="w-px h-8 bg-neutral-300/50 mx-1 shrink-0"></div>
+    </div>
+    <div class="flex items-center gap-1">
+      {navItems.map(item => (
+        <a
+          href={item.href}
+          class="glass-item flex flex-col items-center gap-1 px-5 py-2 rounded-xl text-neutral-600 hover:text-neutral-900 transition-colors"
+        >
+          <span class="w-5 h-5">
+            {item.icon === "blog" && (
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                <path d="M8 7h6" />
+                <path d="M8 11h8" />
+              </svg>
+            )}
+            {item.icon === "about" && (
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M20 21a8 8 0 0 0-16 0" />
+              </svg>
+            )}
+            {item.icon === "links" && (
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            )}
+            {item.icon === "contact" && (
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            )}
+          </span>
+          <span class="text-[11px] font-medium">{item.label}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<script>
+  function updateGlassNav() {
+    const bar = document.querySelector('.glass-bar') as HTMLElement;
+    if (!bar) return;
+
+    const backSection = bar.querySelector('.back-section') as HTMLElement;
+    if (!backSection) return;
+
+    // Check the new page's GlassNav for showBack state
+    const isBlogPost = window.location.pathname.startsWith('/blog/') &&
+                       window.location.pathname !== '/blog/' &&
+                       window.location.pathname !== '/blog';
+
+    if (isBlogPost) {
+      backSection.style.display = 'flex';
+      backSection.setAttribute('aria-hidden', 'false');
+    } else {
+      backSection.style.display = 'none';
+      backSection.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  document.addEventListener('astro:after-swap', updateGlassNav);
+  document.addEventListener('DOMContentLoaded', updateGlassNav);
+</script>
+
+<style>
+  .glass-bar {
+    position: relative;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 1) 0%,
+        rgba(255, 255, 255, 0.92) 40%,
+        rgba(255, 255, 255, 0.88) 55%,
+        rgba(255, 255, 255, 0.95) 100%
+      );
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.14),
+      0 4px 12px rgba(0, 0, 0, 0.08),
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    transition: width 0.3s ease;
+  }
+
+  .glass-bar::before {
+    content: "";
+    position: absolute;
+    inset: 2px 6% auto 6%;
+    height: 40%;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .back-section {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    max-width: 120px;
+    opacity: 1;
+    transition: max-width 0.3s ease, opacity 0.25s ease;
+  }
+
+  .back-section[aria-hidden="true"] {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .glass-item:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+</style>
