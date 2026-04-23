@@ -1,7 +1,6 @@
 ---
 import Head from "@components/Head.astro";
-import Header from "@components/Header.astro";
-import NewHeader from "@components/NewHeader.astro";
+import GlassNav from "@components/GlassNav.astro";
 import NewFooter from "@components/NewFooter.astro";
 import PageFind from "@components/PageFind.astro";
 import { SITE } from "@consts";
@@ -9,9 +8,10 @@ import { SITE } from "@consts";
 type Props = {
   title: string;
   description: string;
+  showBack?: boolean;
 };
 
-const { title, description } = Astro.props;
+const { title, description, showBack = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,15 +20,14 @@ const { title, description } = Astro.props;
     <Head title={`${title} | ${SITE.TITLE}`} description={description} />
   </head>
   <body>
-    <NewHeader />
-    <main>
+    <main class="pb-40">
       <a rel="me" class="invisible" href="https://famichiki.jp/@slims"
         >Mastodon</a
       >
       <slot />
+      <NewFooter />
     </main>
-    <!-- <NewFooter /> -->
+    <GlassNav showBack={showBack} />
     <PageFind />
-    <style></style>
   </body>
 </html>
