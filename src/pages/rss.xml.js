@@ -1,10 +1,10 @@
 import rss from "@astrojs/rss";
-import { SITE } from "@consts";
 import { getCollection } from "astro:content";
-import { unified } from "unified";
-import remarkParse from "remark-parse";
-import remarkRehype from "remark-rehype";
-import rehypeStringify from "rehype-stringify";
+import { SITE } from "@consts";
+import MarkdownIt from "markdown-it";
+import sanitizeHtml from "sanitize-html";
+
+const parser = new MarkdownIt({ html: true, linkify: true });
 
 function stripMdxImports(markdown) {
   return markdown
@@ -13,71 +13,42 @@ function stripMdxImports(markdown) {
     .join("\n");
 }
 
-function escapeHtml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-async function renderPostBodyToHtml(markdown) {
-  const normalized = stripMdxImports(markdown);
-
-  try {
-    const output = await unified()
-      .use(remarkParse)
-      .use(remarkRehype)
-      .use(rehypeStringify)
-      .process(normalized);
-
-    return String(output);
-  } catch {
-    return `<pre>${escapeHtml(normalized)}</pre>`;
-  }
-}
-
 function absolutizeLinks(html, site, postPath) {
   const siteURL = new URL(site);
   const postURL = new URL(postPath, siteURL);
 
-  return html
-    .replace(/(href|src)=["'](\/[^"']*)["']/g, (_full, attr, path) => {
-      const absolute = new URL(path, siteURL).toString();
-      return `${attr}="${absolute}"`;
-    })
-    .replace(/(href|src)=["'](\.{1,2}\/[^"']*)["']/g, (_full, attr, path) => {
-      const absolute = new URL(path, postURL).toString();
-      return `${attr}="${absolute}"`;
-    })
-    .replace(/(href|src)=["']([^"']+)["']/g, (full, attr, path) => {
-      const isAbsolute =
-        /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(path) ||
-        path.startsWith("/") ||
-        path.startsWith("#") ||
-        path.startsWith("?");
-      if (isAbsolute) {
+  return html.replace(
+    /(href|src)=["']([^"']+)["']/g,
+    (full, attr, path) => {
+      if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(path) || path.startsWith("#")) {
         return full;
       }
-
-      const absolute = new URL(path, postURL).toString();
-      return `${attr}="${absolute}"`;
-    });
+      const base = path.startsWith("/") ? siteURL : postURL;
+      return `${attr}="${new URL(path, base).toString()}"`;
+    },
+  );
 }
 
 export async function GET(context) {
-  const blog = (await getCollection("blog"))
+  const posts = (await getCollection("blog"))
     .filter((post) => !post.data.draft && post.data.status !== "draft")
-    .sort(
-      (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
-    );
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-  const items = await Promise.all(
-    blog.map(async (post) => {
+  return rss({
+    title: SITE.TITLE,
+    description: SITE.DESCRIPTION,
+    site: context.site,
+    items: posts.map((post) => {
       const postPath = `/blog/${post.slug}/`;
-      const html = await renderPostBodyToHtml(post.body);
-      const content = absolutizeLinks(html, context.site, postPath);
+      const html = parser.render(stripMdxImports(post.body));
+      const content = sanitizeHtml(absolutizeLinks(html, context.site, postPath), {
+        allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
+        allowedAttributes: {
+          ...sanitizeHtml.defaults.allowedAttributes,
+          img: ["src", "alt", "title", "width", "height"],
+          a: ["href", "name", "target", "rel"],
+        },
+      });
 
       return {
         title: post.data.title,
@@ -87,20 +58,10 @@ export async function GET(context) {
         content,
       };
     }),
-  );
-
-  items.sort(
-    (a, b) => new Date(b.pubDate).valueOf() - new Date(a.pubDate).valueOf(),
-  );
-
-  return rss({
-    title: SITE.TITLE,
-    description: SITE.DESCRIPTION,
-    site: context.site,
-    items,
+    customData: `<language>en-us</language>`,
     xmlns: {
       atom: "http://www.w3.org/2005/Atom",
     },
-    customData: `<language>en-us</language><atom:link href="${new URL("/rss.xml", context.site)}" rel="self" type="application/rss+xml" />`,
+    trailingSlash: false,
   });
 }
